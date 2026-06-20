@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartPlanner Dashboard</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="bg-[#e0f2f1] min-h-screen flex p-5">
+
+  <aside class="w-64 bg-white/40 backdrop-blur-md rounded-3xl p-6 shadow-xl border border-white/20 flex-shrink-0">
+    <h1 class="text-2xl font-bold text-[#0f766e] mb-10">
+      Smart<span class="text-teal-500">Planner</span>
+    </h1>
+
+    <nav class="space-y-4">
+      <a href="index.html" class="flex items-center p-3 bg-teal-600 text-white rounded-xl shadow-lg">
+        📊 Dashboard
+      </a>
+      <a href="todo.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📝 To-Do List
+      </a>
+      <a href="planner.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📅 Daily Planner
+      </a>
+      <a href="progress.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📊 Progress Report
+      </a>
+      <a href="register.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        🧾 Registration
+      </a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 pl-10 pt-5 space-y-6">
+    
+    <header>
+      <p class="text-teal-600 font-medium">Welcome back 👋</p>
+      <h2 class="text-4xl font-bold text-[#134e4a] mt-1">Smart Planner Dashboard</h2>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <div class="lg:col-span-2 bg-white/40 backdrop-blur-md p-8 rounded-3xl border border-white/30 shadow-xl flex flex-col justify-between min-h-[180px]">
+        <div class="flex items-center gap-2 text-gray-700 font-semibold mb-6">
+          <span>📊</span> Today Overview
+        </div>
+        
+        <div class="grid grid-cols-3 text-center border-t border-white/20 pt-4">
+          <div>
+            <p class="text-gray-500 text-sm font-bold">Tasks</p>
+            <p id="total-tasks" class="text-3xl font-extrabold text-gray-800 mt-2">30</p>
+          </div>
+          <div class="border-x border-gray-300/40">
+            <p class="text-gray-500 text-sm font-bold">Completed</p>
+            <p id="completed-tasks" class="text-3xl font-extrabold text-gray-800 mt-2">0</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-sm font-bold">Pending</p>
+            <p id="pending-tasks" class="text-3xl font-extrabold text-gray-800 mt-2">30</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white/40 backdrop-blur-md p-8 rounded-3xl border border-white/30 shadow-xl flex flex-col justify-between min-h-[180px]">
+        <div class="flex items-center gap-2 text-gray-700 font-semibold mb-4">
+          <span>📈</span> Progress
+        </div>
+        
+        <div class="space-y-4">
+          <div class="w-full bg-red-400 h-4 rounded-full overflow-hidden flex">
+            <div id="progress-bar-fill" class="bg-teal-500 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          
+          <p class="text-gray-700 font-bold text-sm">
+            You are <span id="progress-text" class="text-teal-700">0%</span> productive today 🚀
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Xisaabi xogta dhabta ah ee 30 Days Challenge-ka
+        let completed = 0;
+        const total = 30;
+
+        for (let i = 1; i <= total; i++) {
+            if (localStorage.getItem(`day_challenge_${i}`) === 'true') {
+                completed++;
+            }
+        }
+
+        let pending = total - completed;
+        let percentage = Math.round((completed / total) * 100);
+
+        // 2. Ku shub HTML-ka si ay u muuqdaan saacad kasta oo la furo bogga
+        document.getElementById('completed-tasks').innerText = completed;
+        document.getElementById('pending-tasks').innerText = pending;
+        document.getElementById('total-tasks').innerText = total;
+        
+        // 3. Cusbooneysii Progress Bar-ka iyo qoraalka boqolleyda (%)
+        document.getElementById('progress-bar-fill').style.width = `${percentage}%`;
+        document.getElementById('progress-text').innerText = `${percentage}%`;
+    });
+  </script>
+
+</body>
+</html>
