@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Progress Report</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-[#e0f2f1] min-h-screen flex p-5">
+
+  <aside class="w-64 bg-white/40 backdrop-blur-md rounded-3xl p-6 shadow-xl border border-white/20 flex-shrink-0">
+    <h1 class="text-2xl font-bold text-[#0f766e] mb-10">
+      Smart<span class="text-teal-500">Planner</span>
+    </h1>
+
+    <nav class="space-y-4">
+      <a href="index.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📊 Dashboard
+      </a>
+      <a href="todo.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📝 To-Do List
+      </a>
+      <a href="planner.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📅 Daily Planner
+      </a>
+      <a href="progress.html" class="flex items-center p-3 bg-teal-600 text-white rounded-xl shadow-lg">
+        📊 Progress Report
+      </a>
+      <a href="register.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        🧾 Registration
+      </a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 pl-10 pt-5 space-y-6 overflow-y-auto">
+    
+    <header>
+      <p class="text-teal-600 font-medium">Analytics Overview</p>
+      <h2 class="text-3xl font-bold text-[#134e4a]">Your Progress Report</h2>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <div class="bg-white/40 backdrop-blur-md p-6 rounded-3xl border border-white/30 shadow-md flex items-center gap-4">
+        <div class="w-12 h-12 bg-teal-100 rounded-2xl flex items-center justify-center text-teal-600 text-xl shadow-inner">
+          <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <div>
+          <p class="text-sm text-gray-500 font-medium">Days Completed</p>
+          <h3 id="completed-days-count" class="text-2xl font-bold text-gray-800">0 / 30</h3>
+        </div>
+      </div>
+
+      <div class="bg-white/40 backdrop-blur-md p-6 rounded-3xl border border-white/30 shadow-md flex items-center gap-4">
+        <div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 text-xl shadow-inner">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div>
+          <p class="text-sm text-gray-500 font-medium">Success Rate</p>
+          <h3 id="success-rate-pct" class="text-2xl font-bold text-gray-800">0%</h3>
+        </div>
+      </div>
+
+      <div class="bg-white/40 backdrop-blur-md p-6 rounded-3xl border border-white/30 shadow-md flex items-center gap-4">
+        <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600 text-xl shadow-inner">
+          <i class="fa-solid fa-star"></i>
+        </div>
+        <div>
+          <p class="text-sm text-gray-500 font-medium">Current Status</p>
+          <h3 id="current-status-text" class="text-xl font-bold text-gray-800">Getting Started</h3>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <div class="bg-white/40 backdrop-blur-md p-6 rounded-3xl border border-white/30 shadow-xl max-h-[400px] flex flex-col items-center">
+        <h4 class="text-lg font-bold text-[#134e4a] mb-4 self-start">Challenge Completion Split</h4>
+        <div class="w-full max-w-[280px]">
+          <canvas id="doughnutChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white/40 backdrop-blur-md p-6 rounded-3xl border border-white/30 shadow-xl max-h-[400px]">
+        <h4 class="text-lg font-bold text-[#134e4a] mb-4">Weekly Performance Trend</h4>
+        <canvas id="lineChart" class="w-full h-64"></canvas>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        // 1. Kasoo xisaabi xogta dhabta ah ee ka dhalatay 30 Days Challenge-ka
+        let completedDays = 0;
+        for (let i = 1; i <= 30; i++) {
+            if (localStorage.getItem(`day_challenge_${i}`) === 'true') {
+                completedDays++;
+            }
+        }
+        
+        let pendingDays = 30 - completedDays;
+        let successPercentage = Math.round((completedDays / 30) * 100);
+
+        // 2. Ku shub xogta kaararka sare
+        document.getElementById('completed-days-count').innerText = `${completedDays} / 30`;
+        document.getElementById('success-rate-pct').innerText = `${successPercentage}%`;
+        
+        // Badal qoraalka status-ka hadba inta maalmood ee u qabsoontay
+        const statusText = document.getElementById('current-status-text');
+        if (successPercentage >= 80) statusText.innerText = "Unstoppable! 🔥";
+        else if (successPercentage >= 50) statusText.innerText = "Halfway There! 👍";
+        else if (completedDays > 0) statusText.innerText = "On Track 🏃‍♂️";
+        else statusText.innerText = "No Progress Yet";
+
+        // 3. DHISMAHA DOUGHNUT CHART (Shaqada dhabta ah)
+        const ctxDoughnut = document.getElementById('doughnutChart').getContext('2d');
+        new Chart(ctxDoughnut, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Pending'],
+                datasets: [{
+                    data: [completedDays, pendingDays],
+                    backgroundColor: ['#0d9488', '#f87171'], // Teal iyo Red
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // 4. DHISMAHA LINE CHART (Tusaale ahaan muujinta asbuucyada)
+        const ctxLine = document.getElementById('lineChart').getContext('2d');
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Completed Tasks',
+                    data: [completedDays > 7 ? 7 : completedDays, completedDays > 14 ? 7 : (completedDays - 7 > 0 ? completedDays - 7 : 0), 0, 0], // Si qiyaas ah ayuu u xisaabinayaa asbuucyada
+                    borderColor: '#0f766e',
+                    backgroundColor: 'rgba(15, 118, 110, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { min: 0, max: 7, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    });
+  </script>
+
+</body>
+</html>

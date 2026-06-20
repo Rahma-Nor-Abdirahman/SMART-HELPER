@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Todo list</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="bg-[#e0f2f1] min-h-screen flex p-5">
+
+  <aside class="w-64 bg-white/40 backdrop-blur-md rounded-3xl p-6 shadow-xl border border-white/20 flex-shrink-0">
+    <h1 class="text-2xl font-bold text-[#0f766e] mb-10">
+      Smart<span class="text-teal-500">Planner</span>
+    </h1>
+    <nav class="space-y-4">
+      <a href="index.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📊 Dashboard
+      </a>
+      <a href="todo.html" class="flex items-center p-3 bg-teal-600 text-white rounded-xl shadow-lg">
+        📝 To-Do List
+      </a>
+      <a href="planner.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📅 Daily Planner
+      </a>
+      <a href="progress.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📊 Progress Report
+      </a>
+      <a href="register.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        🧾 Registration
+      </a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 pl-10 pt-5">
+    
+    <div class="todo-container bg-white/40 backdrop-blur-md rounded-3xl p-8 shadow-xl border border-white/20 max-w-2xl">
+        <h1 class="text-2xl font-bold text-[#0f766e] mb-6">To-Do List</h1>
+        
+        <form id="todo-form" class="flex gap-3 mb-6">
+            <input type="text" id="todo-input" placeholder="Add a new task" required 
+                   class="flex-1 p-3 rounded-xl border border-gray-300 focus:outline-none focus:border-teal-500 bg-white/80 shadow-sm">
+            <button type="submit" 
+                    class="bg-teal-600 hover:bg-teal-700 text-white font-medium px-6 py-3 rounded-xl shadow-md transition-all">
+                Add Task
+            </button>
+        </form>
+        
+        <ul id="todo-list" class="space-y-3">
+          </ul>
+    </div>
+
+  </main>
+
+</body>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // --- CODEDII LOGINKA IYO REGISTER-KA (Koodhkaagii rasmiga ahaa) ---
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const registerMessage = document.getElementById('register-message');
+
+    if(registerForm) {
+        registerForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const fullname = document.getElementById('fullname').value.trim();
+            const mobile = document.getElementById('mobile').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const age = document.getElementById('age').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!fullname || !mobile || !email || !age || !address || !password || !confirmPassword) {
+                showMessage('Please fill all fields!', 'red'); return;
+            }
+            if (!validateEmail(email)) { showMessage('Invalid email address!', 'red'); return; }
+            if (password.length < 6) { showMessage('Password must be at least 6 characters!', 'red'); return; }
+            if (password !== confirmPassword) { showMessage('Passwords do not match!', 'red'); return; }
+
+            const userData = { fullname, mobile, email, age, address, password };
+            localStorage.setItem('userAccount', JSON.stringify(userData));
+            showMessage('Registered successfully ✅', '#00ff00');
+            registerForm.reset();
+        });
+    }
+
+    if(loginForm) {
+        loginForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const loginEmail = document.getElementById('loginEmail').value.trim();
+            const loginPass = document.getElementById('loginPass').value.trim();
+            const savedUser = JSON.parse(localStorage.getItem('userAccount'));
+
+            if (!savedUser) { showMessage('No account found!', 'red'); return; }
+            if (loginEmail === savedUser.email && loginPass === savedUser.password) {
+                showMessage('Login successful ✅', '#00ff00'); loginForm.reset();
+            } else {
+                showMessage('Wrong email or password!', 'red');
+            }
+        });
+    }
+
+    function showMessage(msg, color) {
+        if(registerMessage) { registerMessage.textContent = msg; registerMessage.style.color = color; }
+    }
+    function validateEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+
+
+    // --- QAYBTA CUSUB: MAAREYNTA TO-DO LIST-GA ---
+    const todoForm = document.getElementById('todo-form');
+    const todoInput = document.getElementById('todo-input');
+    const todoList = document.getElementById('todo-list');
+
+    if(todoForm) {
+        todoForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // Innaan boga refresh loogu samayn foomka
+
+            const taskText = todoInput.value.trim();
+            if(taskText === "") return;
+
+            // 1. Create li element (Safka hawsha)
+            const li = document.createElement('li');
+            li.className = "flex items-center justify-between bg-white/80 p-4 rounded-xl shadow-sm border border-gray-100 group animate-fadeIn";
+
+            // 2. Qoraalka hawsha iyo Checkbox-ga ku dhex jira
+            li.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" class="w-5 h-5 accent-teal-600 rounded cursor-pointer todo-checkbox">
+                    <span class="text-gray-700 font-medium task-text">${taskText}</span>
+                </div>
+                <button class="text-red-400 hover:text-red-600 transition-colors delete-btn p-1">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            `;
+
+            // 3. Ku dar liiska (ul)
+            todoList.appendChild(li);
+
+            // 4. Nadiifi input-ga markay hawshu gasho dabadeed
+            todoInput.value = "";
+
+            // 5. EVENT: Marka checkbox-ga la gujiyo (In la xariiqo hawsha)
+            const checkbox = li.querySelector('.todo-checkbox');
+            const textSpan = li.querySelector('.task-text');
+            checkbox.addEventListener('change', function() {
+                if(this.checked) {
+                    textSpan.classList.add('line-through', 'text-gray-400');
+                } else {
+                    textSpan.classList.remove('line-through', 'text-gray-400');
+                }
+            });
+
+            // 6. EVENT: Marka la riixo badhanka Delete (In la tuuro hawsha)
+            const deleteBtn = li.querySelector('.delete-btn');
+            deleteBtn.addEventListener('click', function() {
+                li.remove();
+            });
+        });
+    }
+
+});
+</script>
+</html>

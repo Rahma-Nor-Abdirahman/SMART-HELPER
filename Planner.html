@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>30 Days Challenge</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="bg-[#e0f2f1] min-h-screen flex p-5">
+
+  <aside class="w-64 bg-white/40 backdrop-blur-md rounded-3xl p-6 shadow-xl border border-white/20">
+    <h1 class="text-2xl font-bold text-[#0f766e] mb-10">
+      Smart<span class="text-teal-500">Planner</span>
+    </h1>
+
+    <nav class="space-y-4">
+      <a href="index.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📊 Dashboard
+      </a>
+      <a href="todo.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📝 To-Do List
+      </a>
+      <a href="planner.html" class="flex items-center p-3 bg-teal-600 text-white rounded-xl shadow-lg">
+        📅 Daily Planner
+      </a>
+      <a href="progress.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        📊 Progress Report
+      </a>
+      <a href="register.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+        🧾 Registration
+      </a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 flex justify-center items-center">
+
+    <div class="bg-white/40 backdrop-blur-md p-8 rounded-3xl border border-white/30 shadow-xl w-full max-w-md">
+
+      <header class="mb-8 text-center">
+        <p class="text-teal-600 font-medium">Welcome back 👋</p>
+        <h2 class="text-4xl font-bold text-[#134e4a]">30 Days Challenge</h2>
+      </header>
+
+      <div id="grid" class="grid grid-cols-5 gap-4 justify-items-center"></div>
+
+      <div class="mt-8 text-center">
+        <div class="bg-teal-200 inline-block px-5 py-2 rounded-xl text-teal-800 font-bold">
+          ♥ ♥ ♥ ♥
+        </div>
+        <p class="text-sm text-gray-700 font-bold mt-4">
+          BE THE BEST VERSION OF YOURSELF TODAY 🚀
+        </p>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const grid = document.getElementById('grid');
+
+        // Classes-ka caadiga ah ee goobada (Markay cad tahay)
+        const normalClasses = ['w-12', 'h-12', 'flex', 'items-center', 'justify-center', 'rounded-full', 'bg-white/60', 'text-gray-700', 'font-semibold', 'cursor-pointer', 'shadow-sm', 'hover:bg-white/90', 'transition-all', 'select-none'];
+        
+        // Classes-ka marka la calaamadeeyo (Markay cagaarka noqoto)
+        const activeClasses = ['bg-teal-600', 'text-white', 'hover:bg-teal-700'];
+
+        function createGrid() {
+            grid.innerHTML = ''; 
+
+            for (let i = 1; i <= 30; i++) {
+                const circle = document.createElement('div');
+                circle.innerText = i;
+                
+                // Sii naqshada caadiga ah ee goobada
+                circle.classList.add(...normalClasses);
+                
+                // Hubi haddii hore loo calaamadeeyay LocalStorage
+                const isDone = localStorage.getItem(`day_challenge_${i}`) === 'true';
+                if (isDone) {
+                    circle.classList.add(...activeClasses);
+                    circle.classList.remove('bg-white/60', 'text-gray-700');
+                }
+
+                // --------------------------------------------------
+                // SINGLE CLICK: CALAAMADEE (CAGAAR KA DHIG)
+                // --------------------------------------------------
+                circle.addEventListener('click', () => {
+                    const isAlreadyActive = circle.classList.contains('bg-teal-600');
+                    
+                    if (!isAlreadyActive) {
+                        circle.classList.add(...activeClasses);
+                        circle.classList.remove('bg-white/60', 'text-gray-700');
+                        localStorage.setItem(`day_challenge_${i}`, 'true');
+                    }
+                });
+
+                // --------------------------------------------------
+                // DOUBLE CLICK: KA SAAR CAGAARKA (TIRTIR)
+                // --------------------------------------------------
+                circle.addEventListener('dblclick', () => {
+                    circle.classList.remove(...activeClasses);
+                    circle.classList.add('bg-white/60', 'text-gray-700');
+                    localStorage.removeItem(`day_challenge_${i}`);
+                });
+
+                grid.appendChild(circle);
+            }
+        }
+
+        createGrid();
+    });
+  </script>
+
+</body>
+</html>

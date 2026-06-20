@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Page</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-[#e0f2f1] min-h-screen flex p-5">
+
+<!-- SIDEBAR (same design as dashboard) -->
+<aside class="w-64 bg-white/40 backdrop-blur-md rounded-3xl p-6 shadow-xl border border-white/20">
+
+  <h1 class="text-2xl font-bold text-[#0f766e] mb-10">
+    Smart<span class="text-teal-500">Planner</span>
+  </h1>
+
+  <nav class="space-y-4">
+
+    <a href="index.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+      📊 Dashboard
+    </a>
+
+    <a href="todo.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+      📝 To-Do List
+    </a>
+
+    <a href="planner.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+      📅 Daily Planner
+    </a>
+
+    <a href="progress.html" class="flex items-center p-3 text-gray-600 hover:bg-white/60 rounded-xl">
+      📊 Progress Report
+    </a>
+
+    <a href="register.html" class="flex items-center p-3 bg-teal-600 text-white rounded-xl shadow-lg">
+      🧾 Registration
+    </a>
+
+  </nav>
+
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 flex justify-center items-center">
+
+  <!-- REGISTER CARD -->
+  <div class="w-full max-w-2xl bg-white/40 backdrop-blur-md p-8 rounded-3xl shadow-xl border border-white/20">
+
+    <!-- TITLE -->
+    <div class="text-center mb-8">
+      <p class="text-teal-600 font-medium">Welcome 👋</p>
+      <h2 class="text-4xl font-bold text-[#134e4a]">Register Account</h2>
+    </div>
+
+    <!-- TABS -->
+    <div class="flex bg-teal-100 rounded-2xl p-1 mb-8">
+
+      <button id="showLogin"
+        class="flex-1 bg-teal-500 text-white py-3 rounded-2xl font-bold">
+        Log In
+      </button>
+
+      <button id="showSignup"
+        class="flex-1 text-teal-700 font-bold">
+        Sign Up
+      </button>
+
+    </div>
+
+    <!-- LOGIN -->
+    <form id="loginForm" class="space-y-4">
+
+      <input type="email" id="loginEmail"
+        placeholder="Email Address"
+        class="w-full p-4 rounded-2xl bg-white shadow outline-none">
+
+      <input type="password" id="loginPass"
+        placeholder="Password"
+        class="w-full p-4 rounded-2xl bg-white shadow outline-none">
+
+      <button class="w-full bg-teal-500 hover:bg-teal-700 text-white py-4 rounded-2xl font-bold">
+        Log In
+      </button>
+
+    </form>
+
+    <!-- SIGNUP -->
+    <form id="registerForm" class="hidden space-y-4 mt-6">
+
+      <input type="text" id="fullname" placeholder="Full Name"
+        class="w-full p-4 rounded-2xl bg-white shadow outline-none">
+
+      <input type="text" id="mobile" placeholder="Mobile Number"
+        class="w-full p-4 rounded-2xl bg-white shadow outline-none">
+
+      <input type="email" id="email" placeholder="Email Address"
+        class="w-full p-4 rounded-2xl bg-white shadow outline-none">
+
+      <input type="number" id="age" placeholder="Age"
+        class="w-full p-4 rounded-2xl bg-white shadow outline-none">
+
+      <input type="text" id="address" placeholder="Address"
+        class="w-full p-4 rounded-2xl bg-white shadow outline-none">
+
+      <input type="password" id="password" placeholder="Password"
+        class="w-full p-4 rounded-2xl bg-white shadow outline-none">
+
+      <input type="password" id="confirmPassword" placeholder="Confirm Password"
+        class="w-full p-4 rounded-2xl bg-white shadow outline-none">
+
+      <button class="w-full bg-teal-500 hover:bg-teal-700 text-white py-4 rounded-2xl font-bold">
+        Sign Up
+      </button>
+
+    </form>
+
+    <div id="register-message" class="text-center mt-5 font-bold"></div>
+
+  </div>
+
+</main>
+
+
+  <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const registerMessage = document.getElementById('register-message');
+
+    // ============ SIGN UP ============
+    registerForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const fullname = document.getElementById('fullname').value.trim();
+        const mobile = document.getElementById('mobile').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const age = document.getElementById('age').value.trim();
+        const address = document.getElementById('address').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!fullname || !mobile || !email || !age || !address || !password || !confirmPassword) {
+            showMessage('Please fill all fields!', 'red');
+            retur4n;
+        }
+
+        if (!validateEmail(email)) {
+            showMessage('Invalid email address!', 'red');
+            return;
+        }
+
+        if (password.length < 6) {
+            showMessage('Password must be at least 6 characters!', 'red');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            showMessage('Passwords do not match!', 'red');
+            return;
+        }
+
+        const userData = {
+            fullname,
+            mobile,
+            email,
+            age,
+            address,
+            password
+        };
+
+        localStorage.setItem('userAccount', JSON.stringify(userData));
+
+        showMessage('Registered successfully ✅', '#00ff00');
+        registerForm.reset();
+    });
+
+    // ============ LOGIN ============
+    loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const loginEmail = document.getElementById('loginEmail').value.trim();
+        const loginPass = document.getElementById('loginPass').value.trim();
+
+        const savedUser = JSON.parse(localStorage.getItem('userAccount'));
+
+        if (!savedUser) {
+            showMessage('No account found. Please Sign Up first!', 'red');
+            return;
+        }
+
+        if (loginEmail === savedUser.email && loginPass === savedUser.password) {
+            showMessage('You logged in your account successfully ✅', '#00ff00');
+            loginForm.reset();
+        } else {
+            showMessage('Email or Password is incorrect!', 'red');
+        }
+    });
+
+    // ============ FUNCTIONS ============
+    function showMessage(msg, color) {
+        registerMessage.textContent = msg;
+        registerMessage.style.color = color;
+    }
+
+    function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    // ============ TAB SWITCH ============
+    document.getElementById('showLogin').onclick = function () {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        this.classList.add('active');
+        document.getElementById('showSignup').classList.remove('active');
+    };
+
+    document.getElementById('showSignup').onclick = function () {
+        registerForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        this.classList.add('active');
+        document.getElementById('showLogin').classList.remove('active');
+    };
+
+});
+</script>
+
+</body>
+</html>
+
+
+
